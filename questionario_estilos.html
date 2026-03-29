@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estilos de Aprendizagem · Caso Meridian · ESPM</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red:      #C93B2E;
+    --red-bg:   #FEF0EE;
+    --blue:     #1A5FAB;
+    --blue-bg:  #EBF3FD;
+    --purple:   #534AB7;
+    --purple-bg:#EEEDFE;
+    --amber:    #854F0B;
+    --amber-bg: #FAEEDA;
+    --black:    #1C1A18;
+    --white:    #FDFCFA;
+    --gray:     #F5F4F1;
+    --gray-mid: #E8E5DF;
+    --muted:    #6B6763;
+    --border:   #D8D5CF;
+    --surface:  #FDFCFA;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--surface);
+    color: var(--black);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--black);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .site-header .brand { color: var(--white); font-size: 13px; opacity: .6; }
+  .site-header .badge {
+    background: var(--red); color: var(--white);
+    font-size: 11px; font-weight: 600; letter-spacing: .06em;
+    padding: 3px 10px; border-radius: 4px;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .container { max-width: 680px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+
+  /* ── INTRO ── */
+  #intro-screen h1 {
+    font-size: 26px; font-weight: 700; line-height: 1.15;
+    margin-bottom: .5rem; color: var(--black);
+  }
+  #intro-screen h1 span { color: var(--red); }
+  #intro-screen .subtitle {
+    font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem;
+  }
+  .info-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+  .info-card {
+    background: var(--gray); border-radius: 10px; padding: .85rem 1rem;
+    text-align: center;
+  }
+  .info-card .ic-num { font-size: 22px; font-weight: 700; color: var(--red); }
+  .info-card .ic-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .note-box {
+    background: var(--blue-bg); border: 1px solid #B5D4F4;
+    border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+    font-size: 13px; color: #0C447C; line-height: 1.6;
+  }
+  .note-box strong { font-weight: 600; }
+
+  /* ── BUTTONS ── */
+  .btn-primary {
+    display: block; width: 100%; padding: 14px;
+    background: var(--black); color: var(--white);
+    border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+    cursor: pointer; letter-spacing: .02em; transition: opacity .15s;
+  }
+  .btn-primary:hover { opacity: .85; }
+  .btn-secondary {
+    display: block; width: 100%; padding: 13px;
+    background: transparent; color: var(--black);
+    border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 14px; font-weight: 500; cursor: pointer; transition: background .15s;
+  }
+  .btn-secondary:hover { background: var(--gray); }
+
+  /* ── QUIZ ── */
+  #quiz-screen { display: none; }
+
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted); margin-bottom: 6px;
+  }
+  .progress-track {
+    height: 4px; background: var(--gray-mid); border-radius: 2px;
+    overflow: hidden; margin-bottom: 1.5rem;
+  }
+  .progress-fill {
+    height: 100%; background: var(--red); border-radius: 2px;
+    transition: width .35s ease;
+  }
+
+  .q-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem;
+  }
+  .q-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .08em;
+    color: var(--muted); margin-bottom: .6rem;
+  }
+  .q-text {
+    font-size: 16px; font-weight: 500; line-height: 1.5;
+    color: var(--black); margin-bottom: 1.25rem;
+  }
+
+  .opts { display: grid; gap: 8px; }
+  .opt {
+    background: var(--gray); border: 1.5px solid transparent;
+    border-radius: 10px; padding: 12px 14px; font-size: 14px;
+    color: var(--black); cursor: pointer; text-align: left;
+    transition: all .15s; line-height: 1.4; position: relative;
+  }
+  .opt:hover { background: var(--gray-mid); }
+  .opt.selected {
+    background: var(--black); color: var(--white);
+    border-color: var(--black);
+  }
+  .opt .score-pill {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    font-size: 11px; opacity: .5; font-weight: 600;
+  }
+
+  .nav-row { display: flex; gap: 8px; }
+  .nav-row button { flex: 1; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: var(--white); color: var(--black); transition: all .15s; }
+  .nav-row button:disabled { opacity: .35; cursor: not-allowed; }
+  .nav-row button:not(:disabled):hover { background: var(--gray); }
+  .nav-row .btn-submit { background: var(--black); color: var(--white); border-color: var(--black); }
+  .nav-row .btn-submit:hover { opacity: .85; background: var(--black); }
+
+  /* ── RESULT ── */
+  #result-screen { display: none; }
+
+  .result-header {
+    background: var(--black); color: var(--white);
+    border-radius: 14px; padding: 1.25rem; margin-bottom: 1.5rem;
+  }
+  .result-header .rh-tag {
+    font-size: 11px; color: #9C9A92; font-weight: 600;
+    letter-spacing: .08em; margin-bottom: 8px;
+  }
+  .result-header h2 { font-size: 22px; font-weight: 700; line-height: 1.2; margin-bottom: 6px; }
+  .result-header p { font-size: 13px; color: #9C9A92; line-height: 1.55; }
+
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .1em;
+    color: var(--muted); margin-bottom: .75rem; text-transform: uppercase;
+  }
+
+  /* Score cards */
+  .score-cards { display: grid; gap: 10px; margin-bottom: 1.5rem; }
+  .sc {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem 1.25rem; position: relative;
+    overflow: hidden;
+  }
+  .sc.rank-0 { border-width: 2px; }
+  .sc.rank-1 { border-width: 2px; }
+  .sc-accent { position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+  .sc-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .sc-name { font-size: 16px; font-weight: 600; color: var(--black); }
+  .sc-rank { font-size: 11px; font-weight: 600; letter-spacing: .06em; padding: 2px 8px; border-radius: 4px; }
+  .sc-bar-track { height: 6px; background: var(--gray-mid); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+  .sc-bar-fill { height: 100%; border-radius: 3px; transition: width .8s ease; }
+  .sc-pct { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .sc-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .sc-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .sc-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+
+  /* Radar chart */
+  .chart-section { margin-bottom: 1.5rem; }
+  .chart-box {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem;
+  }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Risk + Context boxes */
+  .info-section { margin-bottom: 1rem; }
+  .info-box {
+    border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 10px;
+  }
+  .info-box.risk { background: #FEF0EE; border: 1px solid #F7C1C1; }
+  .info-box.context { background: var(--blue-bg); border: 1px solid #B5D4F4; }
+  .info-box.tip { background: var(--gray); border: 1px solid var(--border); }
+  .info-box h3 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .info-box.risk h3 { color: #791F1F; }
+  .info-box.context h3 { color: #0C447C; }
+  .info-box.tip h3 { color: var(--black); }
+  .info-box p { font-size: 13px; line-height: 1.6; }
+  .info-box.risk p { color: #A32D2D; }
+  .info-box.context p { color: #185FA5; }
+  .info-box.tip p { color: var(--muted); }
+
+  .result-actions { display: grid; gap: 8px; margin-top: 1.5rem; }
+
+  /* ── FOOTER ── */
+  .quiz-footer {
+    text-align: center; font-size: 12px; color: var(--muted);
+    margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 420px) {
+    .info-cards { grid-template-columns: 1fr; }
+    .score-cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <span class="brand">ESPM · Caso Meridian · Módulo II · Aula 8</span>
+  <span class="badge">● Situação ativa</span>
+</header>
+
+<!-- ══════════ INTRO ══════════ -->
+<div class="container">
+<div id="intro-screen">
+  <h1 style="margin-top:1.25rem">Qual é o seu<br><span>estilo de aprendizagem?</span></h1>
+  <p class="subtitle">Este questionário identifica como você aprende, processa informações e toma decisões — e o que isso significa para o seu trabalho em equipe na crise Meridian.</p>
+
+  <div class="info-cards">
+    <div class="info-card"><div class="ic-num">40</div><div class="ic-label">questões</div></div>
+    <div class="info-card"><div class="ic-num">~10</div><div class="ic-label">minutos</div></div>
+    <div class="info-card"><div class="ic-num">4</div><div class="ic-label">estilos</div></div>
+  </div>
+
+  <div class="note-box">
+    <strong>Como responder:</strong> Para cada afirmação, escolha o quanto ela te descreve em contextos de aprendizagem e trabalho. Não há respostas certas ou erradas — quanto mais honesto você for, mais útil será o resultado.
+  </div>
+
+  <button class="btn-primary" onclick="startQuiz()">Começar o questionário</button>
+</div>
+
+<!-- ══════════ QUIZ ══════════ -->
+<div id="quiz-screen">
+  <div class="progress-meta">
+    <span id="q-counter">Questão 1 de 40</span>
+    <span id="q-pct">0%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-label" id="q-label">Questão 1</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="opts" id="opts-container"></div>
+  </div>
+
+  <div class="nav-row">
+    <button id="btn-prev" onclick="navQ(-1)" disabled>← Anterior</button>
+    <button id="btn-next" onclick="navQ(1)">Próxima →</button>
+    <button id="btn-finish" class="btn-submit" onclick="finishQuiz()" style="display:none">Ver meu perfil</button>
+  </div>
+
+  <div class="quiz-footer" style="margin-top:1rem">
+    <span id="answered-count">0 de 40 respondidas</span>
+  </div>
+</div>
+
+<!-- ══════════ RESULT ══════════ -->
+<div id="result-screen">
+
+  <div class="result-header" id="result-header">
+    <div class="rh-tag">SEU PERFIL · ESTILOS DE APRENDIZAGEM</div>
+    <h2 id="rh-title"></h2>
+    <p id="rh-sub"></p>
+  </div>
+
+  <div class="section-label">Seus quatro estilos</div>
+  <div class="score-cards" id="score-cards"></div>
+
+  <div class="chart-section">
+    <div class="section-label">Visão geral do perfil</div>
+    <div class="chart-box">
+      <div class="chart-legend" id="chart-legend"></div>
+      <div style="position:relative;width:100%;height:260px">
+        <canvas id="radar-chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <div class="section-label">O que isso significa na prática</div>
+    <div class="info-box risk">
+      <h3>Atenção: risco dos seus estilos predominantes sob pressão</h3>
+      <p id="risk-text"></p>
+    </div>
+    <div class="info-box context">
+      <h3>Na crise Meridian — implicação para o seu grupo</h3>
+      <p id="ctx-text"></p>
+    </div>
+    <div class="info-box tip">
+      <h3>Como compensar os estilos menos predominantes</h3>
+      <p id="tip-text"></p>
+    </div>
+  </div>
+
+  <div class="result-actions">
+    <button class="btn-secondary" onclick="restartQuiz()">Refazer o questionário</button>
+  </div>
+
+  <div class="quiz-footer">
+    Caso Meridian · ESPM · Módulo II · Aula 8 · Estilos de Aprendizagem
+  </div>
+</div>
+</div>
+
+<script>
+const ESTILOS = ['Ativo','Reflexivo','Teórico','Pragmático'];
+const CORES   = ['#C93B2E','#1A5FAB','#534AB7','#854F0B'];
+const CORES_BG= ['#FEF0EE','#EBF3FD','#EEEDFE','#FAEEDA'];
+const CORES_TXT=['#791F1F','#0C447C','#3C3489','#412402'];
+
+const PERFIS = [
+  { adjs: 'Ousado · Improvisador · Criativo · Participativo · Competitivo' },
+  { adjs: 'Ponderado · Analítico · Observador · Detalhista · Prudente' },
+  { adjs: 'Metódico · Sistemático · Crítico · Disciplinado · Curioso' },
+  { adjs: 'Prático · Eficaz · Direto · Objetivo · Experimentador' },
+];
+
+const DESCRICOES = [
+  'Você aprende melhor em situações novas, com desafios concretos e ação imediata. Gosta de experimentar, competir em equipes, liderar debates e resolver problemas vivendo-os diretamente.',
+  'Você aprende observando e refletindo antes de agir. Prefere reunir informações e analisar as situações com cuidado antes de tomar posição. Aprecia ouvir diferentes perspectivas.',
+  'Você aprende melhor quando pode questionar métodos, identificar padrões e inserir os dados dentro de um modelo ou teoria consistente. Busca o "por quê" por trás das coisas.',
+  'Você aprende quando vê aplicação prática imediata e clara. Prefere soluções concretas, testáveis, com resultados visíveis. O que motiva é saber que pode colocar em prática logo.'
+];
+
+const RISCOS = [
+  'Agir antes de entender bem o problema. Em situações como a Meridian, o excesso de velocidade pode comprometer a qualidade da análise e levar o grupo a comunicar antes de ter clareza.',
+  'Analisar sem decidir. Quando o tempo é curto e a crise exige resposta, o excesso de cautela pode travar o grupo em um momento crítico e deixar o silêncio durar mais do que deveria.',
+  'Construir modelos elegantes que ninguém consegue usar dentro do prazo. A sofisticação da análise pode isolá-lo das outras células, que precisam de respostas acionáveis.',
+  'Resolver uma frente e ignorar as outras. O foco excessivo no que é executável pode fazer o grupo perder a visão do conjunto — especialmente as dimensões éticas que os novos fatos trouxeram.'
+];
+
+const CONTEXTOS = [
+  'Seu grupo tende a propor soluções rapidamente — valioso para preencher o vácuo de narrativa. Mas os dois novos fatos mudaram a natureza da crise: certifique-se de entender o que mudou antes de agir.',
+  'Seu grupo produz análises ricas e bem ponderadas. Mas a Meridian tem 72 horas: a reflexão precisa se converter em proposta concreta antes que o tempo acabe e outras vozes preencham o silêncio.',
+  'Seu grupo estrutura o problema com rigor — muito valioso para dar coerência à análise da célula. Garanta que o modelo que vocês construírem seja compreensível e utilizável pelas outras células.',
+  'Seu grupo é forte em propor o que é executável. Certifique-se de que a solução prática não ignora as dimensões éticas e reputacionais que o e-mail do CEO trouxe para a crise.'
+];
+
+const COMPENSACOES = [
+  'Para compensar o impulso de agir antes de analisar: estabeleça um tempo mínimo de diagnóstico antes de qualquer proposta. Pergunte "o que ainda não sabemos?" antes de decidir.',
+  'Para compensar a tendência de analisar sem decidir: defina um prazo interno antes de iniciar a análise. Quando o prazo acabar, o grupo se compromete com uma posição — mesmo que provisória.',
+  'Para compensar a tendência de construir modelos complexos: teste cada framework com uma pergunta simples — "qualquer pessoa da sala consegue usar isso em 10 minutos?". Se não, simplifique.',
+  'Para compensar o foco excessivo no executável: reserve 5 minutos no início para mapear todas as dimensões do problema — não apenas as que têm solução clara. Pergunte "o que estamos ignorando?".'
+];
+
+const QS = [
+  {e:0, q:'Prefiro aprender fazendo, mesmo que cometa erros no processo.'},
+  {e:1, q:'Antes de tomar qualquer decisão, preciso observar a situação de ângulos diferentes.'},
+  {e:2, q:'Gosto de entender o "por quê" por trás das coisas antes de colocá-las em prática.'},
+  {e:3, q:'O que me motiva em um aprendizado é saber que posso aplicá-lo imediatamente.'},
+  {e:0, q:'Fico entediado quando as atividades são muito longas e teóricas, sem ação.'},
+  {e:1, q:'Prefiro ouvir e observar os outros antes de me expressar em um grupo.'},
+  {e:2, q:'Me sinto mais confortável quando há lógica e estrutura claras no que estou aprendendo.'},
+  {e:3, q:'Prefiro soluções simples e diretas a frameworks elaborados.'},
+  {e:0, q:'Me jogo em novos desafios com entusiasmo, mesmo sem ter um plano detalhado.'},
+  {e:1, q:'Prefiro pensar bastante antes de compartilhar minha opinião com o grupo.'},
+  {e:2, q:'Fico desconfortável quando as coisas não seguem uma lógica consistente.'},
+  {e:3, q:'Aprendo melhor em situações que simulam problemas reais do que em discussões abstratas.'},
+  {e:0, q:'Gosto de situações competitivas e de desafios que envolvam risco.'},
+  {e:1, q:'Costumo reunir muitas informações antes de chegar a uma conclusão.'},
+  {e:2, q:'Gosto de modelos e teorias que me ajudem a organizar o que estou aprendendo.'},
+  {e:3, q:'Me frustra quando uma discussão não chega a nenhuma conclusão prática.'},
+  {e:0, q:'Em reuniões ou debates, costumo falar bastante e participar ativamente.'},
+  {e:1, q:'Prefiro não me comprometer com uma posição até ter refletido bastante sobre ela.'},
+  {e:2, q:'Questiono métodos e processos quando eles não me parecem coerentes.'},
+  {e:3, q:'Valorizo aprender com quem já resolveu um problema parecido na prática.'},
+  {e:0, q:'Aprendo bem em ambientes dinâmicos, com troca rápida de atividades.'},
+  {e:1, q:'Costumo analisar meu próprio comportamento e como estou me saindo nas tarefas.'},
+  {e:2, q:'Quando me deparo com uma ideia nova, meu instinto é integrá-la a algo que já sei.'},
+  {e:3, q:'Prefiro testar uma solução a discutir suas implicações por muito tempo.'},
+  {e:0, q:'Fico impaciente quando as coisas demoram muito para sair do papel.'},
+  {e:1, q:'Costumo chegar a conclusões diferentes das outras pessoas porque processo no meu ritmo.'},
+  {e:2, q:'Quando há contradições numa ideia, me incomodo e quero resolvê-las.'},
+  {e:3, q:'Aprendo melhor quando o resultado tem aplicação clara e visível.'},
+  {e:0, q:'Gosto de trabalhar em equipes animadas, onde as coisas acontecem depressa.'},
+  {e:1, q:'Prefiro ter tempo para preparar antes de participar de um debate ou apresentação.'},
+  {e:2, q:'Me interessa descobrir os princípios subjacentes às situações que analiso.'},
+  {e:3, q:'Quando aprendo algo novo, quero logo saber como usar isso na prática.'},
+  {e:0, q:'Me sinto mais produtivo quando posso agir e descobrir as coisas experimentando.'},
+  {e:1, q:'Gosto de estudar comportamentos e entender o que motiva as pessoas.'},
+  {e:2, q:'Prefiro situações complexas onde posso aprofundar a análise.'},
+  {e:3, q:'Fico frustrado quando as discussões ficam muito filosóficas sem chegar a uma ação.'},
+  {e:0, q:'Quando surge um problema, minha primeira reação é agir para resolvê-lo.'},
+  {e:1, q:'Prefiro tomar decisões no meu próprio ritmo, sem pressão de tempo externo.'},
+  {e:2, q:'Gosto de perguntar "e se…?" para explorar as implicações de cada ideia.'},
+  {e:3, q:'O que mais me satisfaz num aprendizado é saber que posso colocar em prática amanhã.'},
+];
+
+const OPT_LABELS = ['Não me descreve','Descreve pouco','Descreve bem','Descreve muito bem'];
+
+let cur = 0, answers = Array(40).fill(null), chartInst = null;
+
+function startQuiz() {
+  document.getElementById('intro-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQ();
+}
+
+function renderQ() {
+  const q = QS[cur];
+  const pct = Math.round((cur / 40) * 100);
+  document.getElementById('q-counter').textContent = `Questão ${cur+1} de 40`;
+  document.getElementById('q-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('q-label').textContent = `Questão ${cur+1}`;
+  document.getElementById('q-text').textContent = q.q;
+
+  const cnt = document.getElementById('opts-container');
+  cnt.innerHTML = '';
+  OPT_LABELS.forEach((label, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt' + (answers[cur] === i ? ' selected' : '');
+    btn.innerHTML = label + `<span class="score-pill">${i === 0 ? '0' : i === 1 ? '+1' : i === 2 ? '+2' : '+3'}</span>`;
+    btn.onclick = () => selectOpt(i);
+    cnt.appendChild(btn);
+  });
+
+  document.getElementById('btn-prev').disabled = cur === 0;
+  const isLast = cur === 39;
+  document.getElementById('btn-next').style.display = isLast ? 'none' : 'inline-block';
+  document.getElementById('btn-finish').style.display = isLast ? 'inline-block' : 'none';
+
+  const done = answers.filter(a => a !== null).length;
+  document.getElementById('answered-count').textContent = `${done} de 40 respondidas`;
+}
+
+function selectOpt(i) {
+  answers[cur] = i;
+  renderQ();
+  if (cur < 39) setTimeout(() => navQ(1), 250);
+}
+
+function navQ(d) {
+  cur = Math.max(0, Math.min(39, cur + d));
+  renderQ();
+}
+
+function finishQuiz() {
+  const blank = answers.filter(a => a === null).length;
+  if (blank > 0) {
+    alert(`Ainda há ${blank} questão(ões) sem resposta. Responda todas para ver seu perfil.`);
+    cur = answers.findIndex(a => a === null);
+    renderQ();
+    return;
+  }
+  buildResult();
+}
+
+function calcScores() {
+  const totals = [0,0,0,0], counts = [0,0,0,0];
+  QS.forEach((q, i) => { totals[q.e] += answers[i]; counts[q.e]++; });
+  return totals.map((t, i) => Math.round((t / (counts[i] * 3)) * 100));
+}
+
+function buildResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+
+  const scores = calcScores();
+  const ranked = scores.map((s,i) => ({s,i})).sort((a,b) => b.s - a.s);
+  const top = ranked[0].i, second = ranked[1].i;
+
+  document.getElementById('rh-title').textContent =
+    `${ESTILOS[top]} + ${ESTILOS[second]}`;
+  document.getElementById('rh-sub').textContent =
+    `Seus dois estilos mais predominantes são ${ESTILOS[top]} e ${ESTILOS[second]}. Leia os detalhes abaixo para entender como isso molda o seu modo de trabalhar em grupo.`;
+
+  const cardsEl = document.getElementById('score-cards');
+  cardsEl.innerHTML = '';
+  ranked.forEach(({s,i}, rank) => {
+    const rankLabels = ['Estilo predominante','Segundo estilo','Terceiro estilo','Menos predominante'];
+    const card = document.createElement('div');
+    card.className = `sc rank-${rank}`;
+    if (rank < 2) card.style.borderColor = CORES[i];
+    card.innerHTML = `
+      <div class="sc-accent" style="background:${CORES[i]}"></div>
+      <div class="sc-top-row" style="margin-top:8px">
+        <div class="sc-name">${ESTILOS[i]}</div>
+        <div class="sc-rank" style="background:${CORES_BG[i]};color:${CORES_TXT[i]}">${rankLabels[rank]}</div>
+      </div>
+      <div class="sc-badges">
+        ${PERFIS[i].adjs.split(' · ').map(a => `<span class="sc-badge" style="background:${CORES_BG[i]};color:${CORES_TXT[i]}">${a}</span>`).join('')}
+      </div>
+      <div class="sc-bar-track"><div class="sc-bar-fill" style="width:${s}%;background:${CORES[i]}"></div></div>
+      <div class="sc-pct">${s}% do máximo possível</div>
+      <div class="sc-desc">${DESCRICOES[i]}</div>
+    `;
+    cardsEl.appendChild(card);
+  });
+
+  buildRadar(scores);
+
+  document.getElementById('risk-text').textContent =
+    `${ESTILOS[top]}: ${RISCOS[top]} ${ESTILOS[second]}: ${RISCOS[second]}`;
+  document.getElementById('ctx-text').textContent = CONTEXTOS[top];
+  document.getElementById('tip-text').textContent = COMPENSACOES[top];
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function buildRadar(scores) {
+  if (chartInst) { chartInst.destroy(); chartInst = null; }
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const gridColor = isDark ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.08)';
+  const labelColor = isDark ? '#9C9A92' : '#6B6763';
+
+  const legend = document.getElementById('chart-legend');
+  legend.innerHTML = ESTILOS.map((e,i) =>
+    `<div class="legend-item"><div class="legend-dot" style="background:${CORES[i]}"></div>${e}: ${scores[i]}%</div>`
+  ).join('');
+
+  chartInst = new Chart(document.getElementById('radar-chart'), {
+    type: 'radar',
+    data: {
+      labels: ESTILOS,
+      datasets: [{
+        label: 'Seu perfil',
+        data: scores,
+        backgroundColor: 'rgba(26,95,171,.12)',
+        borderColor: '#1A5FAB',
+        borderWidth: 2,
+        pointBackgroundColor: CORES,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 6,
+        pointHoverRadius: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { r: {
+        min: 0, max: 100,
+        ticks: { stepSize: 25, color: labelColor, font: { size: 11 }, backdropColor: 'transparent' },
+        grid: { color: gridColor },
+        angleLines: { color: gridColor },
+        pointLabels: { color: labelColor, font: { size: 13, weight: '600' } },
+      }}
+    }
+  });
+}
+
+function restartQuiz() {
+  answers = Array(40).fill(null);
+  cur = 0;
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQ();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
